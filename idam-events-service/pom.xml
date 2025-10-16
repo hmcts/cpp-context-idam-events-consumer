@@ -1,0 +1,428 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <parent>
+        <artifactId>idam-events-consumer</artifactId>
+        <groupId>uk.gov.idam</groupId>
+        <version>0.3.3-SNAPSHOT</version>
+    </parent>
+
+    <modelVersion>4.0.0</modelVersion>
+    <artifactId>idam-events-service</artifactId>
+    <name>idam-events-service</name>
+
+    <properties>
+        <rpm.service.name>${project.artifactId}</rpm.service.name>
+        <rpm.service.user>${rpm.service.name}</rpm.service.user>
+        <rpm.service.group>${rpm.service.name}</rpm.service.group>
+        <rpm.service.restartfile>/var/tmp/${rpm.service.name}-restart</rpm.service.restartfile>
+        <rpm.service.sysconfig.src>${project.basedir}/target/${rpm.service.name}.txt</rpm.service.sysconfig.src>
+        <rpm.service.workdir>/opt/${rpm.service.name}</rpm.service.workdir>
+        <main.class>uk.gov.idam.service.mq.consumer.core.ConsumerServiceCore</main.class>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>uk.gov.idam</groupId>
+            <artifactId>idam-activemq-consumer</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.dropwizard</groupId>
+            <artifactId>dropwizard-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.dropwizard</groupId>
+            <artifactId>dropwizard-client</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.glassfish.hk2.external</groupId>
+                    <artifactId>aopalliance-repackaged</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>io.dropwizard</groupId>
+            <artifactId>dropwizard-testing</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>commons-io</groupId>
+            <artifactId>commons-io</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>javax.validation</groupId>
+            <artifactId>validation-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>uk.gov.idam</groupId>
+            <artifactId>commons-server</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>uk.gov.idam</groupId>
+            <artifactId>commons-core</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.slf4j</groupId>
+                    <artifactId>log4j-over-slf4j</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.slf4j</groupId>
+                    <artifactId>jcl-over-slf4j</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>uk.gov.moj.cpp.common.messaging</groupId>
+            <artifactId>messaging-common</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>uk.gov.moj.cpp.common.messaging</groupId>
+            <artifactId>messaging-jackson</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>uk.gov.idam</groupId>
+            <artifactId>account-messaging</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>uk.gov.idam</groupId>
+            <artifactId>organisation-messaging</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>junit</groupId>
+            <artifactId>junit</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-all</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-shade-plugin</artifactId>
+                <version>${maven-shade-plugin.version}</version>
+                <configuration>
+                    <createDependencyReducedPom>false</createDependencyReducedPom>
+                    <filters>
+                        <filter>
+                            <artifact>*:*</artifact>
+                        </filter>
+                    </filters>
+                </configuration>
+                <executions>
+                    <execution>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>shade</goal>
+                        </goals>
+                        <configuration>
+                            <transformers>
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer" />
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                                    <mainClass>${main.class}</mainClass>
+                                </transformer>
+                            </transformers>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>${maven-compiler-plugin.version}</version>
+                <configuration>
+                    <source>${jdk.version}</source>
+                    <target>${jdk.version}</target>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>findbugs-maven-plugin</artifactId>
+                <version>${findbugs-plugin.version}</version>
+                <configuration>
+                    <effort>Max</effort>
+                    <failOnError>true</failOnError>
+                    <!-- Reports all bugs (other values are medium and max) -->
+                    <threshold>Low</threshold>
+                    <xmlOutput>true</xmlOutput>
+                    <findbugsXmlOutputDirectory>${project.build.directory}/findbugs
+                    </findbugsXmlOutputDirectory>
+                </configuration>
+                <executions>
+                    <execution>
+                        <phase>compile</phase>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <!-- Create JXR files for PMD plug-in. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jxr-plugin</artifactId>
+                <version>${maven-jxr-plugin.version}</version>
+                <executions>
+                    <execution>
+                        <phase>process-sources</phase>
+                        <goals>
+                            <goal>jxr</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-pmd-plugin</artifactId>
+                <version>${maven-pmd-plugin.version}</version>
+                <configuration>
+                    <printFailingErrors>true</printFailingErrors>
+                    <includeTests>true</includeTests>
+                    <linkXRef>false</linkXRef>
+                    <skip>true</skip>
+                </configuration>
+                <executions>
+                    <execution>
+                        <phase>compile</phase>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <!-- SonarQube doesn't work with v0.7.5.201505241946 -->
+                <!-- See: http://jira.sonarsource.com/browse/SONARJAVA-1091 -->
+                <version>${jacoco-maven-plugin.version}</version>
+                <configuration>
+                    <destFile>${jacoco-maven-plugin.report-path}</destFile>
+                    <dataFile>${jacoco-maven-plugin.report-path}</dataFile>
+                    <append>true</append>
+                </configuration>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>jacoco-site</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>jacoco-check</id>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                        <configuration>
+                            <rules>
+                                <rule>
+                                    <element>BUNDLE</element>
+                                    <excludes>
+                                        <exclude>*Test</exclude>
+                                    </excludes>
+                                    <limits>
+                                        <limit>
+                                            <counter>LINE</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>0.75</minimum>
+                                        </limit>
+                                    </limits>
+                                </rule>
+                            </rules>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>${maven-surefire-plugin.version}</version>
+                <configuration>
+                    <!-- this setting is required so that ApacheMqConsumerTest
+                    tests are run before ConsumerServiceCoreTest,
+                    otherwise static logback
+                    logging configuration will come from dropwizard
+                    instead from logback-test.xml file and Audit testing in ApacheMqConsumerTest will fail-->
+                    <runOrder>reversealphabetical</runOrder>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>${exec-maven-plugin.version}</version>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>java</goal>
+                        </goals>
+                    </execution>
+                </executions>
+                <configuration>
+                    <mainClass>${main.class}</mainClass>
+                    <arguments>
+                        <argument>server</argument>
+                        <argument>config/local.yml</argument>
+                    </arguments>
+                </configuration>
+            </plugin>
+            <plugin>
+                <artifactId>maven-antrun-plugin</artifactId>
+                <version>${maven-antrun-plugin.version}</version>
+                <executions>
+                    <execution>
+                        <phase>generate-sources</phase>
+                        <configuration>
+                            <target>
+                                <echo file="${rpm.service.sysconfig.src}">
+                                    <![CDATA[USER=${rpm.service.user}]]>
+                                </echo>
+                            </target>
+                        </configuration>
+                        <goals>
+                            <goal>run</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>rpm-maven-plugin</artifactId>
+                <version>${rpm-maven-plugin.version}</version>
+                <configuration>
+                    <disabled>false</disabled>
+                    <group>uk.gov.idam</group>
+                    <vendor>Kainos</vendor>
+                    <targetVendor>linux</targetVendor>
+                    <targetOS>linux</targetOS>
+                    <!-- rpm.release, rpm.version properties are set up by rpm:version goal
+                        of rpm-maven-plugin -->
+                    <release>${rpm.release}</release>
+                    <version>${rpm.version}</version>
+                    <defaultUsername>${rpm.service.user}</defaultUsername>
+                    <defaultGroupname>${rpm.service.group}</defaultGroupname>
+                    <mappings>
+                        <mapping>
+                            <directory>${rpm.service.workdir}</directory>
+                            <filemode>700</filemode>
+                        </mapping>
+                        <mapping>
+                            <directory>${rpm.service.workdir}</directory>
+                            <filemode>400</filemode>
+                            <directoryIncluded>false</directoryIncluded>
+                            <sources>
+                                <source>
+                                    <destination>${project.artifactId}.jar</destination>
+                                    <location>
+                                        ${project.build.directory}/${project.build.finalName}.${project.packaging}
+                                    </location>
+                                </source>
+                            </sources>
+                        </mapping>
+                        <mapping>
+                            <directory>/var/log/${rpm.service.name}</directory>
+                            <filemode>750</filemode>
+                        </mapping>
+                        <!-- on RedHat distros files in /etc/ are owned by root -->
+                        <mapping>
+                            <directory>/etc/init.d</directory>
+                            <username>root</username>
+                            <groupname>root</groupname>
+                            <filemode>755</filemode>
+                            <directoryIncluded>false</directoryIncluded>
+                            <sources>
+                                <source>
+                                    <destination>${rpm.service.name}</destination>
+                                    <location>dropwizard-startup-script</location>
+                                </source>
+                            </sources>
+                        </mapping>
+                        <mapping>
+                            <directory>/etc/sysconfig</directory>
+                            <directoryIncluded>false</directoryIncluded>
+                            <configuration>true</configuration>
+                            <username>root</username>
+                            <groupname>root</groupname>
+                            <filemode>644</filemode>
+                            <sources>
+                                <source>
+                                    <destination>${rpm.service.name}</destination>
+                                    <location>${rpm.service.sysconfig.src}</location>
+                                </source>
+                            </sources>
+                        </mapping>
+                        <mapping>
+                            <directory>/etc/${rpm.service.name}</directory>
+                            <username>root</username>
+                            <groupname>root</groupname>
+                            <filemode>755</filemode>
+                        </mapping>
+                    </mappings>
+                    <preinstallScriptlet>
+                        <script>
+                            <![CDATA[
+if [ $1 -eq 1 ] ; then
+    # Initial installation
+    getent passwd ${rpm.service.user} > /dev/null \
+        || useradd \
+            --home-dir ${rpm.service.workdir} \
+            --system \
+            --shell /sbin/nologin \
+            --no-create-home \
+            ${rpm.service.user}
+else
+    # Upgrade
+    if [ -f ${rpm.service.restartfile} ]; then
+        rm ${rpm.service.restartfile}
+    fi
+    if service ${rpm.service.name} status > /dev/null; then
+        touch ${rpm.service.restartfile}
+    fi
+fi
+                            ]]>
+                        </script>
+                    </preinstallScriptlet>
+                    <postinstallScriptlet>
+                        <script>
+                            <![CDATA[
+if [ $1 -eq 1 ]; then
+    # Initial installation
+    chkconfig --add ${rpm.service.name}
+else
+    # Upgrade
+    if [ -f ${rpm.service.restartfile} ]; then
+        service ${rpm.service.name} restart > /dev/null \
+            && rm ${rpm.service.restartfile}
+    fi
+fi
+                            ]]>
+                        </script>
+                    </postinstallScriptlet>
+                    <preremoveScriptlet>
+                        <script>
+                            <![CDATA[
+if [ $1 -eq 0 ] ; then
+    # Removal, not upgrade
+    chkconfig --del ${rpm.service.name}
+    service ${rpm.service.name} stop >/dev/null
+fi
+                            ]]>
+                        </script>
+                    </preremoveScriptlet>
+                    <requires>
+                        <require>daemonize</require>
+                        <require>jdk${jdk.version}.0_144</require>
+                    </requires>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

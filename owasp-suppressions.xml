@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<suppressions
+        xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance'
+        xmlns='https://www.owasp.org/index.php/OWASP_Dependency_Check_Suppression'
+        xsi:schemaLocation='https://www.owasp.org/index.php/OWASP_Dependency_Check_Suppression suppression.xsd'>
+    <suppress>
+        <cve>CVE-2007-6059</cve>
+        <cve>CVE-2008-0732</cve>
+        <cve>CVE-2010-0684</cve>
+        <cve>CVE-2010-1244</cve>
+        <cve>CVE-2011-4905</cve>
+        <cve>CVE-2011-5034</cve>
+        <cve>CVE-2012-5784</cve>
+        <cve>CVE-2012-6092</cve>
+        <cve>CVE-2012-6551</cve>
+        <cve>CVE-2013-1879</cve>
+        <cve>CVE-2013-1880</cve>
+        <cve>CVE-2013-3060</cve>
+        <cve>CVE-2014-3576</cve>
+        <cve>CVE-2014-3612</cve>
+        <cve>CVE-2014-8110</cve>
+        <cve>CVE-2015-1830</cve>
+        <cve>CVE-2015-6524</cve>
+        <cve>CVE-2014-9152</cve>
+        <cve>CVE-2014-7185</cve>
+        <cve>CVE-2013-7338</cve>
+        <cve>CVE-2012-1150</cve>
+        <cve>CVE-2012-0845</cve>
+        <cve>CVE-2011-4940</cve>
+        <cve>CVE-2010-3492</cve>
+        <cve>CVE-2015-5652</cve>
+        <cve>CVE-2014-3577</cve>
+        <cve>CVE-2015-5262</cve>
+        <cve>CVE-2015-5254</cve>
+        <cve>CVE-2016-1494</cve>
+        <cve>CVE-2015-3448</cve>
+        <cve>CVE-2018-10237</cve>
+        <cve>CVE-2018-1000643</cve>
+        <cve>CVE-2018-11775</cve>
+        <cve>CVE-2016-0734</cve><!-- Not using activemq web-based admin console-->
+
+        <cve>CVE-2016-3088</cve>
+        <cve>CVE-2017-5929</cve>
+        <cve>CVE-2017-15709</cve>
+        <cve>CVE-2015-5184</cve>
+        <cve>CVE-2015-5183</cve>
+        <cve>CVE-2015-5182</cve>
+        <cve>CVE-2017-5662</cve>
+        <cve>CVE-2015-0250</cve>
+        <cve>CVE-2017-9735</cve>
+        <cve>CVE-2017-14735</cve>
+        <cve>CVE-2016-10006</cve>
+        <cve>CVE-2012-0881</cve>
+        <cve>CVE-2016-6810</cve>
+
+        <!-- Jackson -->
+        <cve>CVE-2016-7051</cve>
+        <cve>CVE-2018-7489</cve>
+        <cve>CVE-2018-5968</cve>
+        <cve>CVE-2017-7525</cve>
+        <cve>CVE-2017-17485</cve>
+        <cve>CVE-2017-15095</cve>
+
+        <!-- Spring -->
+        <cve>CVE-2014-3625</cve>
+        <cve>CVE-2014-3578</cve>
+        <cve>CVE-2014-1904</cve>
+        <cve>CVE-2014-0054</cve>
+        <cve>CVE-2013-7315</cve>
+        <cve>CVE-2013-6429</cve>
+        <cve>CVE-2013-4152</cve>
+
+        <cve>CVE-2015-2808</cve>
+        <cve>CVE-2013-2566</cve>
+        <cve>CVE-2016-3088</cve>
+
+        <cve>CVE-2016-3720</cve>
+    </suppress>
+
+    <suppress>
+       <notes><![CDATA[
+       file name: activemq-core-5.7.0.jar - 
+       This is a XSS attack on the AMQ console. This project doesn't use the web console or any of 
+       it's affected libraries.
+       ]]></notes>
+       <sha1>1e07c5849fbb28bac3bf2528a801758fc58db6af</sha1>
+       <cve>CVE-2016-0782</cve>
+    </suppress>
+    <suppress>
+       <notes><![CDATA[
+       file name: kahadb-5.7.0.jar - 
+       We do not use the Kahadb, it is a deeper dependency that is not used byt this project
+       ]]></notes>
+       <sha1>c45eff4b78ca1f5f7469e4f4e094dbd4c8038adf</sha1>
+       <cve>CVE-2016-0782</cve>
+    </suppress>
+</suppressions>

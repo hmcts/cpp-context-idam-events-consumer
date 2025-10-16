@@ -1,0 +1,31 @@
+#/bin/bash
+function outputBuildComment() {
+    echo "************************************"
+    echo ""
+    echo " " $1
+    echo ""
+    echo "************************************"
+}
+
+function run_assembly() {
+
+    outputBuildComment "Building assembly"
+    mvn package
+
+    outputBuildComment "Running package"
+    mvn exec:java
+}
+
+function run_dev() {
+    outputBuildComment "Running dev"
+	mvn compile exec:java
+}
+
+REPO_DIR="$( cd "$( dirname "${BASH_SOURCE:-$0}" )" && pwd )"
+cd $REPO_DIR
+
+if [ "$1" = "-a" ]; then
+    run_assembly
+else
+	run_dev
+fi

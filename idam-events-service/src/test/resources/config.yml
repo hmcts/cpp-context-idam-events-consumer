@@ -1,0 +1,50 @@
+# use the simple server factory if you only want to run on a single port
+#server:
+#  type: simple
+#  connector:
+#    type: http
+#    port: 8090
+
+server:
+  applicationConnectors:
+    - type: http
+      port: 18090
+
+  adminConnectors:
+    - type: http
+      port: 18091
+
+httpClient:
+    timeout: 5000ms
+    connectionTimeout: 5000ms
+    gzipEnabled: false
+    gzipEnabledForRequests: false
+    chunkedEncodingEnabled: false
+
+serviceUrl: http://192.168.35.87:8090/cpevents/events
+queueName: queue:IDAM_INBOUND
+brokerUrl: tcp://192.168.35.88:61616
+redeliveryConfig:
+    initialRedeliveryDelay: 30000
+    maximumRedeliveryDelay: 120000
+    maximumRedeliveries: 8
+    useExponentialBackOff: true
+    backOffMultiplier: 2.0
+shutdownWaitInSeconds: 20
+timeToLiveInSeconds: -1
+pool:
+    maxConnections: 3
+    maximumActiveSessionPerConnection: 3
+    blockIfSessionPoolIsFull: false
+    idleTimeoutMills: 30000
+    createConnectionOnStartup: false
+    timeBetweenExpirationCheckMillis: 20000
+
+# Logging settings.
+logging:
+
+  # The default level of all loggers. Can be OFF, ERROR, WARN, INFO, DEBUG, TRACE, or ALL.
+  level: DEBUG
+
+  appenders:
+    - type: console
